@@ -1,0 +1,23 @@
+model AuditLog {
+  id         String  @id @default(uuid()) @db.Uuid
+  businessId String? @db.Uuid
+  userId     String? @db.Uuid
+
+  action   String  @db.VarChar(100)
+  entity   String? @db.VarChar(100)
+  entityId String? @db.VarChar(100)
+  metadata Json?
+
+  ipAddress String? @db.VarChar(45)
+  userAgent String? @db.Text
+
+  business Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}

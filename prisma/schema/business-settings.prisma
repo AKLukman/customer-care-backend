@@ -1,0 +1,21 @@
+model BusinessSettings {
+  id         String @id @default(uuid()) @db.Uuid
+  businessId String @unique @db.Uuid
+
+  logoUrl        String? @db.VarChar(2048)
+  primaryColor   String  @default("#1E40AF") @db.VarChar(7)
+  secondaryColor String  @default("#FFFFFF") @db.VarChar(7)
+  customDomain   String? @unique @db.VarChar(253)
+
+  currency String @default("GBP") @db.VarChar(3)
+  timezone String @default("Europe/London") @db.VarChar(100)
+  country  String @default("GB") @db.VarChar(2)
+  locale   String @default("en-GB") @db.VarChar(20)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("business_settings")
+}

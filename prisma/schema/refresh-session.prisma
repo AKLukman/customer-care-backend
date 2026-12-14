@@ -1,0 +1,21 @@
+model RefreshSession {
+  id        String @id @default(uuid()) @db.Uuid
+  userId    String @db.Uuid
+  tokenHash String @unique @db.VarChar(64)
+  familyId  String @db.Uuid
+
+  userAgent String? @db.Text
+  ipAddress String? @db.VarChar(45)
+
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_sessions")
+}

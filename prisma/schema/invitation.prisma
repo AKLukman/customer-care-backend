@@ -1,0 +1,23 @@
+model Invitation {
+  id          String           @id @default(uuid()) @db.Uuid
+  businessId  String           @db.Uuid
+  invitedById String           @db.Uuid
+  email       String           @db.VarChar(254)
+  role        BusinessRole     @default(STAFF)
+  tokenHash   String           @unique @db.VarChar(64)
+  status      InvitationStatus @default(PENDING)
+
+  expiresAt  DateTime
+  acceptedAt DateTime?
+
+  business  Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  invitedBy User     @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([businessId, email, status])
+  @@index([invitedById])
+  @@index([status, expiresAt])
+  @@map("invitations")
+}

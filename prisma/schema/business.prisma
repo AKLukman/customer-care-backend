@@ -1,0 +1,21 @@
+model Business {
+  id          String         @id @default(uuid()) @db.Uuid
+  name        String         @db.VarChar(150)
+  slug        String         @unique @db.VarChar(100)
+  email       String?        @db.VarChar(254)
+  phone       String?        @db.VarChar(30)
+  website     String?        @db.VarChar(2048)
+  description String?        @db.Text
+  status      BusinessStatus @default(ACTIVE)
+
+  memberships Membership[]
+  settings    BusinessSettings?
+  invitations Invitation[]
+  auditLogs   AuditLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@map("businesses")
+}
