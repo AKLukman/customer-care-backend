@@ -8,10 +8,12 @@ import AppError from "../errors/AppError.js";
 import { prisma } from "../lib/prisma.js";
 import { logger } from "../lib/logger.js";
 import { AuthRoutes } from "../modules/auth/auth.route.js";
+import { BusinessRoutes } from "../modules/business/business.route.js";
 
 const router = Router();
 
 router.use("/auth", AuthRoutes);
+router.use("/business", BusinessRoutes);
 
 router.get("/health", (_req, res) => {
   sendResponse(res, {

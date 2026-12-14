@@ -12,7 +12,7 @@ const registerSchema = z
 
     password: z
       .string()
-      .min(15, "Password must contain at least 15 characters")
+      .min(6, "Password must contain at least 6 characters")
       .max(128),
   })
   .strict();

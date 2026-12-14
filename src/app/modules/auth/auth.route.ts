@@ -24,7 +24,7 @@ router.use((_req, res, next) => {
 
 router.post(
   "/register",
-  verifyOrigin,
+  // verifyOrigin,
   registerRateLimiter,
   validateRequest({
     body: AuthValidation.registerSchema,
@@ -34,7 +34,7 @@ router.post(
 
 router.post(
   "/login",
-  verifyOrigin,
+  // verifyOrigin,
   loginRateLimiter,
   validateRequest({
     body: AuthValidation.loginSchema,
