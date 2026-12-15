@@ -9,11 +9,13 @@ import { prisma } from "../lib/prisma.js";
 import { logger } from "../lib/logger.js";
 import { AuthRoutes } from "../modules/auth/auth.route.js";
 import { BusinessRoutes } from "../modules/business/business.route.js";
+import { TeamRoutes } from "../modules/team/team.route.js";
 
 const router = Router();
 
 router.use("/auth", AuthRoutes);
 router.use("/business", BusinessRoutes);
+router.use("/businesses/:businessId/team", TeamRoutes);
 
 router.get("/health", (_req, res) => {
   sendResponse(res, {

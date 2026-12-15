@@ -29,6 +29,7 @@ const envSchema = z.object({
     .default("15m"),
 
   REFRESH_TOKEN_EXPIRES_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+  INVITATION_EXPIRES_DAYS: z.coerce.number().int().min(1).max(30).default(7),
 });
 
 const result = envSchema.safeParse(process.env);
