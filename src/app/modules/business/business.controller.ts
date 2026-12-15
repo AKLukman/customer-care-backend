@@ -1,12 +1,10 @@
 import status from "http-status";
-
 import catchAsync from "../../shared/catchAsync.js";
 import sendResponse from "../../shared/sendResponse.js";
 import AppError from "../../errors/AppError.js";
-
 import { BusinessService } from "./business.service.js";
 import { BusinessUtils } from "./business.utils.js";
-
+import type { UpdateBusinessInput } from "./business.validation.js";
 import type {
   CreateBusinessInput,
   BusinessParams,
@@ -66,8 +64,33 @@ const getBusinessById = catchAsync(async (req, res) => {
   });
 });
 
+const updateBusiness = catchAsync(async (req, res) => {
+  if (!req.user) {
+    throw new AppError(status.UNAUTHORIZED, "Authentication required");
+  }
+
+  if (!req.business) {
+    throw new AppError(status.FORBIDDEN, "Business access is required");
+  }
+
+  const payload = req.body as UpdateBusinessInput;
+
+  const result = await BusinessService.updateBusiness(
+    req.business,
+    payload,
+    BusinessUtils.getRequestMetadata(req),
+  );
+
+  sendResponse(res, {
+    statusCode: status.OK,
+    message: "Business updated successfully",
+    data: result,
+  });
+});
+
 export const BusinessController = {
   createBusiness,
   getMyBusinesses,
   getBusinessById,
+  updateBusiness,
 };

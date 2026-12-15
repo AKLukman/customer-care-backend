@@ -54,6 +54,24 @@ const getBusinessesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
+const updateBusinessSchema = createBusinessSchema
+  .omit({
+    slug: true,
+  })
+  .extend({
+    email: createBusinessSchema.shape.email.nullable(),
+    phone: createBusinessSchema.shape.phone.nullable(),
+    website: createBusinessSchema.shape.website.nullable(),
+    description: createBusinessSchema.shape.description.nullable(),
+  })
+  .partial()
+  .strict()
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: "At least one field must be provided",
+  });
+
+export type UpdateBusinessInput = z.infer<typeof updateBusinessSchema>;
+
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;
 
 export type BusinessParams = z.infer<typeof businessParamsSchema>;
@@ -64,4 +82,5 @@ export const BusinessValidation = {
   createBusinessSchema,
   businessParamsSchema,
   getBusinessesQuerySchema,
+  updateBusinessSchema,
 };

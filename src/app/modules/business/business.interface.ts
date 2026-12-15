@@ -26,3 +26,15 @@ export interface BusinessRequestMetadata {
   ipAddress: string | null;
   userAgent: string | null;
 }
+
+export interface BusinessContext {
+  businessId: string;
+  membershipId: string;
+  userId: string;
+  role: BusinessRole;
+  status: BusinessStatus;
+}
+
+export interface BusinessAuthorizationOptions {
+  allowInactiveBusiness?: boolean;
+}

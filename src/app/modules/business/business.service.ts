@@ -1,16 +1,15 @@
 import status from "http-status";
-
 import { Prisma } from "../../../generated/prisma/client.js";
-
 import {
   BusinessRole,
   BusinessStatus,
 } from "../../../generated/prisma/enums.js";
-
 import { prisma } from "../../lib/prisma.js";
 import AppError from "../../errors/AppError.js";
-
 import { BusinessUtils } from "./business.utils.js";
+import { BusinessPermission } from "./business.permission.js";
+import type { UpdateBusinessInput } from "./business.validation.js";
+import type { BusinessContext } from "./business.interface.js";
 
 import type {
   CreateBusinessInput,
@@ -262,8 +261,110 @@ const getBusinessById = async (userId: string, businessId: string) => {
   };
 };
 
+const updateBusiness = async (
+  context: BusinessContext,
+  payload: UpdateBusinessInput,
+  metadata: BusinessRequestMetadata,
+) => {
+  return prisma.$transaction(async (tx) => {
+    // Lock the business record to coordinate tenant updates
+    await tx.$queryRaw`
+      SELECT id
+      FROM businesses
+      WHERE id = ${context.businessId}::uuid
+      FOR UPDATE
+    `;
+
+    // Lock the membership before checking permissions
+    await tx.$queryRaw`
+      SELECT id
+      FROM memberships
+      WHERE id = ${context.membershipId}::uuid
+      FOR UPDATE
+    `;
+
+    const membership = await tx.membership.findFirst({
+      where: {
+        id: context.membershipId,
+        userId: context.userId,
+        businessId: context.businessId,
+        isActive: true,
+        user: {
+          isActive: true,
+        },
+      },
+      select: {
+        role: true,
+        business: {
+          select: businessSelect,
+        },
+      },
+    });
+
+    if (!membership) {
+      throw new AppError(status.NOT_FOUND, "Business not found");
+    }
+
+    if (membership.business.status !== BusinessStatus.ACTIVE) {
+      throw new AppError(status.FORBIDDEN, "Business is not active");
+    }
+
+    const allowedRoles: readonly BusinessRole[] =
+      BusinessPermission.UPDATE_BUSINESS;
+
+    if (!allowedRoles.includes(membership.role)) {
+      throw new AppError(
+        status.FORBIDDEN,
+        "You do not have permission to update this business",
+      );
+    }
+
+    const previousBusiness = membership.business;
+
+    // Explicitly whitelist updateable fields
+    const business = await tx.business.update({
+      where: {
+        id: context.businessId,
+      },
+      data: {
+        name: payload.name,
+        email: payload.email,
+        phone: payload.phone,
+        website: payload.website,
+        description: payload.description,
+      },
+      select: businessSelect,
+    });
+
+    // Record which fields were changed
+    const changedFields = (
+      ["name", "email", "phone", "website", "description"] as const
+    ).filter((field) => previousBusiness[field] !== business[field]);
+
+    if (changedFields.length > 0) {
+      await tx.auditLog.create({
+        data: {
+          userId: context.userId,
+          businessId: context.businessId,
+          action: "BUSINESS.UPDATED",
+          entity: "Business",
+          entityId: business.id,
+          metadata: {
+            changedFields,
+          },
+          ipAddress: metadata.ipAddress,
+          userAgent: metadata.userAgent,
+        },
+      });
+    }
+
+    return business;
+  });
+};
+
 export const BusinessService = {
   createBusiness,
   getMyBusinesses,
   getBusinessById,
+  updateBusiness,
 };
