@@ -34,6 +34,13 @@ export const BusinessPermission = {
   DEACTIVATE_BUSINESS: [OWNER],
   VIEW_SETTINGS: [OWNER, MANAGER, STAFF],
   MANAGE_SETTINGS: [OWNER, MANAGER],
+  VIEW_INDUSTRIES: [OWNER, MANAGER, STAFF],
+
+  MANAGE_INDUSTRIES: [OWNER, MANAGER],
+
+  VIEW_SERVICES: [OWNER, MANAGER, STAFF],
+
+  MANAGE_SERVICES: [OWNER, MANAGER],
 } as const satisfies Record<string, readonly BusinessRole[]>;
 
 export type BusinessPermissionKey = keyof typeof BusinessPermission;

@@ -8,13 +8,15 @@ model Business {
   description String?        @db.Text
   status      BusinessStatus @default(ACTIVE)
 
-  memberships Membership[]
-  settings    BusinessSettings?
-  invitations Invitation[]
-  auditLogs   AuditLog[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  memberships       Membership[]
+  settings          BusinessSettings?
+  invitations       Invitation[]
+  auditLogs         AuditLog[]
+  industries        BusinessIndustry[]
+  serviceCategories ServiceCategory[]
+  services          Service[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   @@index([status])
   @@map("businesses")

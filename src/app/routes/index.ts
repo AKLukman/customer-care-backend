@@ -9,15 +9,34 @@ import { prisma } from "../lib/prisma.js";
 import { logger } from "../lib/logger.js";
 import { AuthRoutes } from "../modules/auth/auth.route.js";
 import { BusinessRoutes } from "../modules/business/business.route.js";
-import { TeamRoutes } from "../modules/team/team.route.js";
+import { InvitationRoutes, TeamRoutes } from "../modules/team/team.route.js";
 import { BusinessSettingsRoutes } from "../modules/businessSettings/businessSettings.route.js";
+import {
+  BusinessIndustryRoutes,
+  IndustryRoutes,
+} from "../modules/industry/industry.route.js";
+import { ServiceCategoryRoutes } from "../modules/serviceCategory/serviceCategory.route.js";
+import { ServiceRoutes } from "../modules/service/service.route.js";
 
 const router = Router();
 
 router.use("/auth", AuthRoutes);
-router.use("/business", BusinessRoutes);
+
+router.use("/industries", IndustryRoutes);
+
 router.use("/businesses/:businessId/team", TeamRoutes);
+
 router.use("/businesses/:businessId/settings", BusinessSettingsRoutes);
+
+router.use("/businesses/:businessId/industries", BusinessIndustryRoutes);
+
+router.use("/businesses/:businessId/service-categories", ServiceCategoryRoutes);
+
+router.use("/businesses/:businessId/services", ServiceRoutes);
+
+router.use("/businesses", BusinessRoutes);
+
+router.use("/invitations", InvitationRoutes);
 
 router.get("/health", (_req, res) => {
   sendResponse(res, {

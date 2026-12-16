@@ -22,3 +22,26 @@ enum InvitationStatus {
   REVOKED
   EXPIRED
 }
+
+enum ServiceWorkflow {
+  ENQUIRY
+  ESTIMATE
+  APPOINTMENT
+  RESERVATION
+  ESTIMATE_AND_BOOKING
+}
+
+enum ServicePricingType {
+  FREE
+  FIXED
+  STARTING_FROM
+  PER_UNIT
+  CUSTOM
+  QUOTE_REQUIRED
+}
+
+enum ServiceStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
